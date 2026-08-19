@@ -69,28 +69,29 @@ const PP_OCR_V6_SMALL_ARTIFACTS: &[ModelArtifact] = &[
     },
     ModelArtifact {
         kind: ModelArtifactKind::TextRecognition,
-        filename: "pp-ocrv6_small_rec.onnx",
-        url: "https://github.com/GreatV/oar-ocr/releases/download/v0.7.0/pp-ocrv6_small_rec.onnx",
-        sha256: "5435fd747c9e0efe15a96d0b378d5bd157e9492ed8fd80edf08f30d02fa24634",
-        size: 21_159_378,
+        filename: "eslav_pp-ocrv5_mobile_rec.onnx",
+        url: "https://github.com/GreatV/oar-ocr/releases/download/v0.3.0/eslav_pp-ocrv5_mobile_rec.onnx",
+        sha256: "36a66a68097e88b103e0f60f489e88c7239d3ea79d96fbac2d80ac9d134944cd",
+        size: 7_915_218,
     },
     ModelArtifact {
         kind: ModelArtifactKind::CharacterDictionary,
-        filename: "ppocrv6_dict.txt",
-        url: "https://github.com/GreatV/oar-ocr/releases/download/v0.7.0/ppocrv6_dict.txt",
-        sha256: "b5f2bfe2bdd9448429e3e82b51c789775d9b42f2403d082b00662eb77e401c5d",
-        size: 74_947,
+        filename: "ppocrv5_eslav_dict.txt",
+        url: "https://github.com/GreatV/oar-ocr/releases/download/v0.3.0/ppocrv5_eslav_dict.txt",
+        sha256: "3e95f1581557162870cacdba5af91a4c6be2890710d395b0c3c7578e7ee5e6eb",
+        size: 1_663,
     },
 ];
 
-/// Pinned PP-OCRv6 Small detection/recognition model set.
+/// Pinned PP-OCRv6 Small detector with PP-OCRv5 Eastern Slavic recognition.
 ///
-/// The artifact hashes match the registry shipped by `oar-ocr-core` 0.9.1;
-/// the revision identifies the upstream release that owns the files.
+/// The detector remains PP-OCRv6 Small while recognition uses OAR's
+/// Eastern Slavic PP-OCRv5 model and matching dictionary for Russian,
+/// Belarusian, Ukrainian, and English text.
 pub const PP_OCR_V6_SMALL: ModelManifest = ModelManifest {
     schema_version: 1,
-    id: "pp-ocrv6-small",
-    revision: "oar-ocr-v0.7.0",
+    id: "pp-ocrv6-small-eslav",
+    revision: "oar-ocr-v0.7.0-det-v0.3.0-eslav-rec",
     artifacts: PP_OCR_V6_SMALL_ARTIFACTS,
 };
 
@@ -305,7 +306,7 @@ where
     Download {
         /// Artifact role.
         kind: ModelArtifactKind,
-        /// Pinned source URL.
+        /// Canonical download URL for an allowed higher-level fetcher.
         url: &'static str,
         /// Downloader failure.
         #[source]
@@ -368,7 +369,7 @@ pub enum ModelStoreError {
         path: PathBuf,
         /// Expected lowercase SHA-256.
         expected: &'static str,
-        /// Actual lowercase SHA-256.
+        /// Actual digest.
         actual: String,
     },
     /// Filesystem or stream I/O failed.
@@ -754,6 +755,15 @@ mod tests {
     fn pinned_pp_ocr_manifest_is_well_formed() {
         validate_manifest(&PP_OCR_V6_SMALL).unwrap();
         assert_eq!(PP_OCR_V6_SMALL.artifacts.len(), 3);
+        assert_eq!(PP_OCR_V6_SMALL.id, "pp-ocrv6-small-eslav");
+        assert!(PP_OCR_V6_SMALL
+            .artifacts
+            .iter()
+            .any(|artifact| artifact.filename == "eslav_pp-ocrv5_mobile_rec.onnx"));
+        assert!(PP_OCR_V6_SMALL
+            .artifacts
+            .iter()
+            .any(|artifact| artifact.filename == "ppocrv5_eslav_dict.txt"));
     }
 
     #[test]
